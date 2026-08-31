@@ -1,0 +1,23 @@
+name: sink_logger
+description: One log() call fans out to the developer console, a bounded exportable buffer and a broadcast event stream, each with its own message.
+version: 0.1.0
+homepage: https://github.com/kalaganov/sink_logger
+repository: https://github.com/kalaganov/sink_logger
+issue_tracker: https://github.com/kalaganov/sink_logger/issues
+topics:
+  - logging
+  - logger
+  - diagnostics
+  - observability
+  - redaction
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  meta: ^1.19.0 # https://pub.dev/packages/meta
+
+dev_dependencies:
+  coverage: ^1.15.1 # https://pub.dev/packages/coverage
+  test: ^1.31.2 # https://pub.dev/packages/test
+  very_good_analysis: ^10.3.0 # https://pub.dev/packages/very_good_analysis

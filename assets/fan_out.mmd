@@ -1,0 +1,26 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#dcdfe3","primaryTextColor":"#16202e","primaryBorderColor":"#8a94a0","lineColor":"#8a94a0","secondaryColor":"#cfe3cf","tertiaryColor":"#d6d9dd","edgeLabelBackground":"#d6d9dd","clusterBkg":"#ccd2d9","clusterBorder":"#8a94a0","titleColor":"#16202e"},"flowchart":{"wrappingWidth":400,"curve":"basis"}}}%%
+flowchart TD
+    entry["<b>log()</b> — message, name, and optional<br/>error · stackTrace · silent · bufferedMessage · sanitizedMessage<br/><i>one timestamp and one prefixed tag are taken here,<br/>then shared by every sink below</i>"]
+    entry --> gate{"console live?"}
+
+    gate -- "silent, or console off" --> guard{"any payload?"}
+    gate -- yes --> console["<b>1 · console</b> — consoleWriter(message)<br/><i>raw text: the one sink never redacted</i>"]
+    console --> guard
+
+    guard -- "no: empty message,<br/>no error, no stack trace" --> halt(["return — nothing buffered, nothing emitted"])
+    guard -- yes --> fan(( ))
+
+    fan --> buffer["<b>2 · buffer</b> — stores bufferedMessage ?? message<br/><i>oldest evicted past maxEntries / maxPayloadBytes</i>"]
+    fan --> emit["<b>3 · events</b> — LogEvent on the broadcast stream"]
+
+    buffer --> exporter[["<b>export(header:)</b><br/>day markers synthesized on the way out"]]
+    emit -->|"later microtask · dropped if nobody listens"| forwarder["subscriber may publish only<br/><b>publishableMessage</b> =<br/>sanitizedMessage ?? bufferedMessage ?? message"]
+
+    classDef sink fill:#c9d9ec,stroke:#3d5f8a,stroke-width:2px,color:#16202e
+    classDef stopped fill:#d6d9dd,stroke:#7e858d,color:#2f343a
+    classDef out fill:#cfe3cf,stroke:#4d7c4d,color:#16202e
+    classDef hub fill:#3d5f8a,stroke:#3d5f8a,color:#3d5f8a
+    class console,buffer,emit sink
+    class halt stopped
+    class exporter,forwarder out
+    class fan hub

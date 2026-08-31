@@ -1,0 +1,39 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#dcdfe3","primaryTextColor":"#16202e","primaryBorderColor":"#8a94a0","lineColor":"#8a94a0","secondaryColor":"#cfe3cf","tertiaryColor":"#d6d9dd","edgeLabelBackground":"#d6d9dd","clusterBkg":"#ccd2d9","clusterBorder":"#8a94a0","titleColor":"#16202e"},"flowchart":{"wrappingWidth":330,"curve":"basis"}}}%%
+flowchart TB
+    subgraph main["main isolate"]
+        direction TB
+        mcfg["<b>configureLogger()</b><br/><i>first statement of main()</i>"]
+        mlog["log(...)"]
+        mbuf["<b>LogBuffer.instance</b><br/>its own entries · its own event stream"]
+        mcfg --> mlog --> mbuf
+        mbuf --> mexp[["<b>export(header:)</b><br/>the text a user attaches to a bug report"]]
+        mbuf --> mfwd["subscriber on events"]
+    end
+
+    barrier["<b>no shared memory</b><br/>no entry, no event and no<br/>config crosses this line"]
+
+    subgraph bg["background isolate — Isolate.spawn · compute · vm:entry-point"]
+        direction TB
+        bcfg["<b>configureLogger() again</b><br/><i>this isolate never runs main(); skip the<br/>call and it silently logs on the defaults</i>"]
+        blog["log(...)"]
+        bbuf["<b>LogBuffer.instance</b><br/>a different object, a different stream"]
+        bcfg --> blog --> bbuf
+        bbuf --> bgone(["isolate ends —<br/>its buffer goes with it, unexported"])
+        bbuf --> bfwd["its own subscriber on events"]
+    end
+
+    main -.- barrier -.- bg
+
+    mfwd --> sink[("external sink<br/>crash reporter · analytics · a file")]
+    bfwd --> sink
+
+    classDef store fill:#c9d9ec,stroke:#3d5f8a,stroke-width:2px,color:#16202e
+    classDef out fill:#cfe3cf,stroke:#4d7c4d,color:#16202e
+    classDef lost fill:#d6d9dd,stroke:#7e858d,color:#2f343a
+    classDef cfg fill:#f0d9b0,stroke:#a8762f,color:#2e2313
+    classDef wall fill:#f2c9c4,stroke:#a83226,stroke-width:2px,stroke-dasharray:6 4,color:#5e1a13
+    class mbuf,bbuf store
+    class mexp,sink,mfwd,bfwd out
+    class bgone lost
+    class mcfg,bcfg cfg
+    class barrier wall

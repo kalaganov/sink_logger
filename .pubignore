@@ -1,0 +1,21 @@
+# NOTE: pub uses this file INSTEAD of .gitignore when building the archive, so
+# it has to repeat everything that must not ship — not just the extras below.
+.dart_tool/
+pubspec.lock
+coverage/
+doc/api/
+build/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Maintainer-only: nothing here helps someone consuming the package.
+CLAUDE.md
+tool/
+test/
+
+# The README links the diagrams by absolute URL, which pub.dev serves through
+# its own image proxy — the copies in the archive are never rendered, only
+# downloaded. They are 80% of the tarball, so they stay in git and out of here.
+assets/
